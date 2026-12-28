@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PayLedger UI prototype</title>
+<meta name="claude:search" content="Clickable payroll dashboard prototype called PayLedger with sample data. Switch between login, dashboard, employees, add employee, AI assistant and reports screens, and between five color themes.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#f5f7fb;--card:#fff;--text:#111c3a;--mute:#5b6685;--line:#e3e8f2;--side:#0c1b36;--side2:#081328;--acc:#0b9b63;--soft:#d9f5e8}
+:root[data-t=dark]{--bg:#0e1420;--card:#182131;--text:#e8edf7;--mute:#98a4bd;--line:#2a364c;--side:#090e18;--side2:#06090f;--acc:#17a86f;--soft:#14392d;color-scheme:dark}
+:root[data-t=blue]{--bg:#f1f5ff;--side:#122a6b;--side2:#0b1c4d;--acc:#2563eb;--soft:#dbe7ff}
+:root[data-t=sky]{--bg:#eef8fd;--line:#d3eaf6;--side:#d8effb;--side2:#bfe3f6;--acc:#0574a8;--soft:#d5f0fc}
+:root[data-t=purple]{--bg:#f7f5fd;--side:#251548;--side2:#170c30;--acc:#7c3aed;--soft:#ede4ff}
+*{box-sizing:inherit;margin:0;padding:0}html,body{height:100%}
+body{font:14px/1.45 Inter,system-ui,sans-serif;background:var(--bg);color:var(--text)}
+button,input,select{font:inherit;color:inherit}
+input,select{background:var(--card);border:1px solid var(--line);border-radius:7px;padding:10px 12px;width:100%}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:7px;padding:9px 16px;font-weight:600}
+.p{background:var(--acc);border-color:var(--acc);color:#fff}
+#app{display:flex;min-height:100%}
+aside{width:200px;flex:none;background:linear-gradient(var(--side),var(--side2));color:#fff;padding:20px 10px;display:flex;flex-direction:column;gap:6px}
+:root[data-t=sky] aside{color:#0b3550}
+aside button{background:none;border:0;text-align:left;font-weight:500;padding:11px 12px}
+aside button.on{background:var(--acc);color:#fff}
+.logo{font-size:20px;font-weight:700;padding:0 8px 18px}.logo b{color:var(--acc);font-size:24px}
+.me{margin-top:auto;padding:10px}
+aside select,.pick{width:auto}
+main{flex:1;padding:22px;min-width:0}
+h1{font-size:22px}.sub{color:var(--mute);margin-bottom:16px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.sp{justify-content:space-between}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-bottom:14px}
+.two{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));margin-bottom:14px}
+.big{font-size:22px;font-weight:700}.up{color:var(--acc);font-size:12px}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line)}
+.tag{background:var(--soft);color:var(--acc);border-radius:5px;padding:3px 10px;font-weight:600;font-size:12px}
+svg{width:100%;height:auto}svg text{fill:var(--mute);font-size:11px}
+.donut{width:150px;height:150px;border-radius:50%;background:conic-gradient(#3b82f6 0 40%,#f59e0b 40% 70%,var(--acc) 70% 90%,#94a3b8 90%);display:grid;place-items:center}
+.donut div{width:100px;height:100px;border-radius:50%;background:var(--card);display:grid;place-content:center;text-align:center}
+label{display:block;font-weight:600;font-size:12px}label>*{margin-top:6px;font-weight:400;font-size:14px}
+.msg{background:var(--bg);border-radius:10px;padding:12px 16px;max-width:380px;margin-bottom:12px}.mine{background:var(--soft);margin-left:auto}
+.login{flex:1;display:flex;flex-wrap:wrap}.hero{flex:1.4 1 320px;background:radial-gradient(circle at 80% 90%,#0b5c4a,transparent 45%),#0a1730;color:#fff;padding:48px}
+:root[data-t=blue] .hero{background:#122a6b}:root[data-t=purple] .hero{background:#251548}:root[data-t=sky] .hero{background:#075985}
+.hero h2{font-size:30px;line-height:1.2;margin:28px 0 14px}.hero li{list-style:none;margin-top:12px}
+.form{flex:1 1 300px;background:var(--card);display:flex;flex-direction:column;justify-content:center;gap:14px;padding:40px;text-align:center}
+@media(max-width:700px){#app{flex-direction:column}aside{width:100%;flex-direction:row;overflow-x:auto;padding:10px;align-items:center}aside button{white-space:nowrap}.logo,.me{display:none}main{padding:14px}}
+</style></head><body><div id="app"></div>
+<script>
+const $=document.getElementById('app'),logo='<div class="logo"><b>⬢</b> PayLedger</div>';
+let theme='light',page='Login';try{theme=localStorage.getItem('t')||theme}catch(e){}
+const pick=()=>`<select class="pick" aria-label="Theme" onchange="setT(this.value)">${[['light','Light'],['dark','Dark'],['blue','Blue'],['sky','Light blue'],['purple','Purple']].map(([v,n])=>`<option value="${v}" ${v==theme?'selected':''}>${n}</option>`).join('')}</select>`;
+function setT(t){theme=t;document.documentElement.dataset.t=t;try{localStorage.setItem('t',t)}catch(e){}}
+const table=(h,r)=>`<div class="card scroll"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(a=>`<tr>${a.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const head=(t,s,x='')=>`<div class="row sp"><div><h1>${t}</h1><div class="sub">${s}</div></div><div class="row">${x}</div></div>`;
+const sel=(...o)=>`<select class="pick">${o.map(x=>`<option>${x}</option>`).join('')}</select>`;
+const field=(l,v)=>`<label>${l} *<input value="${v}"></label>`;
+const emps=[['EMP001','Ahmed Khan','Development','Software Engineer','80,000'],['EMP002','Sara Ahmed','Design','UI/UX Designer','70,000'],['EMP003','Ali Raza','Marketing','Marketing Specialist','60,000'],['EMP004','Fatima Noor','HR','HR Manager','90,000'],['EMP005','Usman Tariq','Finance','Financial Analyst','75,000']];
+const views={
+Dashboard:()=>`<div class="row"><input style="max-width:300px" placeholder="🔍 Search anything..."><span style="margin-left:auto">🔔</span></div>${head('Dashboard','Overview of your payroll system',sel('This Month','Last Month'))}
+<div class="grid">${[['👥 Total Employees','48','↑ +2%'],['💲 Total Payroll','Rs. 2,480,000','↑ +5%'],['📈 Avg Salary','Rs. 51,667',''],['🎁 Total Bonuses','Rs. 120,000','']].map(([a,b,c])=>`<div class="card">${a}<div class="big">${b}</div><div class="up">${c}</div></div>`).join('')}</div>
+<div class="two"><div class="card"><b>Monthly Payroll Trend</b><svg viewBox="0 0 320 140"><path d="M30 80C60 75 75 52 100 52S140 62 160 60S195 40 220 39S270 38 300 38" fill="none" stroke="var(--acc)" stroke-width="2.5"/>${['3M','2M','1M','0M'].map((t,i)=>`<text x="0" y="${18+i*33}">${t}</text>`).join('')}${['Jan','Feb','Mar','Apr','May','Jun'].map((t,i)=>`<text x="${30+i*52}" y="135">${t}</text>`).join('')}</svg></div>
+<div class="card"><b>Salary Distribution</b><div class="row" style="justify-content:space-around;margin-top:10px"><div class="donut"><div><span class="big">48</span>Employees</div></div><div>🔵 Development 40%<br>🟠 Design 30%<br>🟢 Marketing 20%<br>⚪ Others 10%</div></div></div></div>
+<div class="two"><div><b>Recent Payroll Transactions</b>${table(['Name','Month','Status','Amount','Date'],[['John Doe','June 2025','<span class="tag">Paid</span>','Rs. 120,000','Jun 28, 2025']])}</div><div class="card"><b>Quick Actions</b><div class="row" style="margin-top:12px"><button class="p" onclick="go('Add')">+ Add Employee</button><button onclick="go('Payroll')">Generate Payroll</button></div></div></div>`,
+Employees:()=>`<div class="row sp"><input style="max-width:300px" placeholder="🔍 Search employees..."><button class="p" onclick="go('Add')">+ Add Employee</button></div>${head('Employees','Manage your team members',sel('All Departments','Development','Design','Marketing','HR','Finance')+sel('All Status','Active','Inactive'))}
+${table(['ID','Name','Department','Designation','Salary','Status','Actions'],emps.map(e=>[...e.slice(0,4),'Rs. '+e[4],'<span class="tag">Active</span>','👁️ ✏️ 🗑️']))}<div class="row sp" style="margin-top:12px"><span>Showing 1–5 of 48 employees</span><span><button class="p">1</button> <button>2</button> <button>3</button></span></div>`,
+Add:()=>`<button onclick="go('Employees')">← Back</button><br><br>${head('Add New Employee','Fill in the details below')}<div class="row" style="align-items:stretch"><div class="card" style="text-align:center"><div style="font-size:60px">👤</div><b>Upload Photo</b><div class="sub">JPG, PNG (Max 2MB)</div></div><div class="card grid" style="flex:1;margin:0">${field('Full Name','John Doe')}${field('Email Address','john@company.com')}${field('Phone Number','+92 300 1234567')}<label>Department *${sel('Development','Design')}</label><label>Designation *${sel('Software Engineer')}</label>${field('Joining Date','Jun 1, 2025')}${field('Basic Salary (PKR)','80000')}<label>Status *${sel('Active','Inactive')}</label></div></div><div class="row" style="justify-content:flex-end"><button onclick="go('Employees')">Cancel</button><button class="p">Create Employee</button></div>`,
+'AI Assistant':()=>`${head('AI Payroll Assistant','Ask anything about payroll, salaries or employee management','✨')}<div class="card"><div class="msg">Hello! I’m your PayLedger AI assistant.<br>You can ask me things like:<br>• What is our total payroll this month?<br>• Which department has the highest salary?<br>• Explain how net salary is calculated.<br>Just ask your question!</div><div class="msg mine">What is our total payroll this month?</div><div class="msg">This month’s total payroll is Rs. 2,480,000 for 48 employees.</div></div><div class="row" style="flex-wrap:nowrap;margin-top:12px"><input placeholder="Type your message..."><button class="p" aria-label="Send">➤</button></div>`,
+Reports:()=>`${head('Reports','View and export detailed reports','<button class="p">⭳ Export CSV</button>')}<div class="row">${['Payroll Reports','Department Reports','Salary History','Bonus & Deduction','Analytics'].map((x,i)=>`<button ${i?'':'class="p"'}>${x}</button>`).join('')}</div><div class="row" style="align-items:flex-start"><div class="card"><label>Select Period${sel('June 2025','May 2025')}</label><br><button class="p">Generate Report</button></div><div style="flex:1;min-width:280px">${table(['Department','Total Employees','Total Payroll','Avg Salary'],[['Development',18,'Rs. 920,000','Rs. 51,111'],['Design',12,'Rs. 600,000','Rs. 50,000'],['Marketing',10,'Rs. 500,000','Rs. 50,000'],['HR',8,'Rs. 360,000','Rs. 45,000']])}</div></div>`};
+function go(p){page=p;render()}
+function render(){
+if(page=='Login'){$.innerHTML=`<div class="login"><div class="hero">${logo}<div>Smart Payroll. Complete Control.</div><h2>Manage Your<br>Employees &amp; Salaries<br>with Ease</h2><p>A modern payroll management system<br>for your business.</p><ul><li>✅ Track Employees</li><li>✅ Manage Salaries</li><li>✅ Generate Payroll</li><li>✅ Get AI Insights</li></ul></div><div class="form">${logo}<div><h1>Welcome Back!</h1>Sign in to your account</div><input placeholder="✉ Email Address" aria-label="Email"><input type="password" placeholder="🔒 Password" aria-label="Password"><div class="row sp"><span><input type="checkbox" style="width:auto"> Remember me</span><a>Forgot password?</a></div><button class="p" onclick="go('Dashboard')">Sign In</button><div class="sub">or continue with</div><div class="row" style="justify-content:center"><button>Google</button><button>GitHub</button></div><div>Don’t have an account? <a style="color:var(--acc)">Register</a></div><div>Theme ${pick()}</div></div></div>`;return}
+const on=page=='Add'?'Employees':page;
+$.innerHTML=`<aside>${logo}${['Dashboard','Employees','Salaries','Payroll','Reports','AI Assistant','Settings'].map(n=>`<button class="${n==on?'on':''}" onclick="go('${n}')">${n}</button>`).join('')}<div class="me">Ⓜ Manager<br><small>Admin</small></div>${pick()}<button onclick="go('Login')">Log out</button></aside><main>${views[page]?views[page]():head(page,'This screen was not in your design image.')}</main>`}
+setT(theme);render();
+</script></body></html>

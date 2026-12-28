@@ -1,0 +1,18 @@
+{
+  "name": "payledger",
+  "private": true,
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev": "concurrently -n server,client -c blue,green \"npm --workspace=server run dev\" \"npm --workspace=client run dev\"",
+    "lint": "npm --workspace=server run lint && npm --workspace=client run lint",
+    "typecheck": "npm --workspace=server run typecheck && npm --workspace=client run typecheck",
+    "test": "npm --workspace=server run test && npm --workspace=client run test",
+    "build": "npm --workspace=server run build && npm --workspace=client run build"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
