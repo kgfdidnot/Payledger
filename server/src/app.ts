@@ -31,6 +31,7 @@ export function createApp() {
     max: 15,
     standardHeaders: true,
     legacyHeaders: false,
+    validate: { xForwardedForHeader: false },
     message: {
       error: { code: 'RATE_LIMITED', message: 'Too many AI requests. Please wait a minute.' },
     },
@@ -326,8 +327,15 @@ export function createApp() {
         departments: deptSummary,
       };
 
-      const result = await askOpenRouter({ question: body.question, context });
-      res.json({ reply: result.reply, model: result.model, month: monthStr });
+      try {
+        const result = await askOpenRouter({ question: body.question, context });
+        res.json({ reply: result.reply, model: result.model, month: monthStr });
+      } catch (aiErr) {
+        const msg = aiErr instanceof Error ? aiErr.message : 'AI provider request failed.';
+        res.status(502).json({
+          error: { code: 'AI_PROVIDER_ERROR', message: msg },
+        });
+      }
     } catch (err) {
       next(err);
     }
